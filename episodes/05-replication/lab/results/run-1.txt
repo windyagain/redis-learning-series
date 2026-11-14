@@ -1,0 +1,76 @@
+[  0.024s] Redis server v=8.10.1 sha=00000000:1 malloc=libc bits=64 build=81870544b30d700a
+[  0.024s] 临时目录 <临时路径>
+[  0.024s] 端口：主 M=64279，副本 R=64280，复制代理 PX=64281，Sentinel=[64282, 64283, 64284]（quorum 2）
+[  0.045s]   检查 通过：主节点 PING
+[  5.097s]   检查 通过：副本经代理连上主节点（master_link_status:up）
+[  5.098s] 副本 INFO：master_host=127.0.0.1 master_port=64281 master_link_status=up
+[  7.365s]   检查 通过：三个 Sentinel 都发现了 1 个副本和另外 2 个 Sentinel
+[  7.365s] S1：master=127.0.0.1:64279 副本=127.0.0.1:64280 flags=slave link=ok
+[  7.365s] S2：master=127.0.0.1:64279 副本=127.0.0.1:64280 flags=slave link=ok
+[  7.366s] S3：master=127.0.0.1:64279 副本=127.0.0.1:64280 flags=slave link=ok
+[  7.366s]   检查 通过：Sentinel 看到的副本地址是副本自己的端口
+
+[  7.366s] 客户端连接主节点 127.0.0.1:64279，CLIENT ID = 14
+[  7.366s] SET board:line:01 blue -> OK
+[  7.366s]   检查 通过：蓝线 SET 回 OK
+[  7.366s] WAIT 1 1000 -> 1
+[  7.366s]   检查 通过：蓝线 WAIT 返回 1（1 个副本已确认）
+[  7.367s] 主节点 GET board:line:01 -> blue；副本 GET board:line:01 -> blue
+[  7.367s]   检查 通过：两端都读到蓝线
+
+[  7.367s] 切断复制路径：SIGKILL 复制代理（Sentinel 与客户端都直连，不经过它）
+[  7.368s]   检查 通过：主节点发现副本断开（connected_slaves:0）
+[  7.369s]   断开用时 0.000s；副本 master_link_status=down
+[  7.369s] SET board:line:02 red -> OK（同一连接 CLIENT ID = 14）
+[  7.369s]   检查 通过：红线 SET 回 OK
+[  7.900s] WAIT 1 500 -> 0
+[  7.900s]   检查 通过：红线 WAIT 返回 0（没有副本确认）
+[  7.901s] 主节点 GET board:line:02 -> red；副本 GET board:line:02 -> None
+[  7.901s]   检查 通过：红线只在旧主上
+[  7.902s] 主节点 master_repl_offset=575；副本 slave_repl_offset=496
+
+[  7.902s] 确认探测链路仍然通（每个 Sentinel 直接问两端）
+[  7.902s] S1：主 flags=master last-ping-reply=699ms；副本 flags=slave last-ping-reply=616ms master-link-status=ok
+[  7.902s]   检查 通过：S1 认为主节点正常、副本在线
+[  7.903s] S2：主 flags=master last-ping-reply=720ms；副本 flags=slave last-ping-reply=581ms master-link-status=ok
+[  7.903s]   检查 通过：S2 认为主节点正常、副本在线
+[  7.903s] S3：主 flags=master last-ping-reply=728ms；副本 flags=slave last-ping-reply=568ms master-link-status=ok
+[  7.903s]   检查 通过：S3 认为主节点正常、副本在线
+[  7.904s]   检查 通过：副本仍指向代理端口（Sentinel 没有改写副本配置）
+[  7.904s]   从 Sentinel 发现副本到此刻 0.5s，小于 failover-timeout 60s
+
+[  7.904s] SIGKILL 旧主（127.0.0.1:64279），副本和三个 Sentinel 继续运行
+[ 10.732s]   检查 通过：三个 Sentinel 的主地址都换成了原副本
+[ 10.732s]   旧主停掉后 2.83s，所有 Sentinel 的 GET-MASTER-ADDR-BY-NAME board -> 127.0.0.1:64280
+[ 10.733s]   检查 通过：新主 ROLE 为 master
+
+[ 10.733s] 客户端按 Sentinel 给出的新地址 127.0.0.1:64280 重新连接，ROLE -> master
+[ 10.733s] 新主 GET board:line:01 -> blue
+[ 10.733s] 新主 GET board:line:02 -> None
+[ 10.733s]   检查 通过：新主保留蓝线
+[ 10.733s]   检查 通过：新主没有红线
+[ 10.733s] 新主 SET board:line:03 green -> OK
+[ 10.733s]   检查 通过：新主写入第三条线成功
+[ 10.733s] 新主 DBSIZE -> 2；KEYS board:* -> ['board:line:01', 'board:line:03']
+
+[ 11.735s] Sentinel 日志中的切换事件：
+[ 11.736s]   S1 22618:X 14 Nov 2026 21:26:56.162 # +sdown master board 127.0.0.1 64279
+[ 11.736s]   S1 22618:X 14 Nov 2026 21:26:56.323 # +vote-for-leader 3e054ffb5a3b51aa13843d3b9951632416ba831f 1
+[ 11.736s]   S1 22618:X 14 Nov 2026 21:26:57.257 # +odown master board 127.0.0.1 64279 #quorum 3/2
+[ 11.736s]   S1 22618:X 14 Nov 2026 21:26:57.440 # +switch-master board 127.0.0.1 64279 127.0.0.1 64280
+[ 11.736s]   S2 22619:X 14 Nov 2026 21:26:56.265 # +sdown master board 127.0.0.1 64279
+[ 11.736s]   S2 22619:X 14 Nov 2026 21:26:56.323 # +vote-for-leader 3e054ffb5a3b51aa13843d3b9951632416ba831f 1
+[ 11.736s]   S2 22619:X 14 Nov 2026 21:26:56.333 # +odown master board 127.0.0.1 64279 #quorum 3/2
+[ 11.736s]   S2 22619:X 14 Nov 2026 21:26:57.440 # +switch-master board 127.0.0.1 64279 127.0.0.1 64280
+[ 11.737s]   S3 22620:X 14 Nov 2026 21:26:56.223 # +sdown master board 127.0.0.1 64279
+[ 11.737s]   S3 22620:X 14 Nov 2026 21:26:56.294 # +odown master board 127.0.0.1 64279 #quorum 2/2
+[ 11.737s]   S3 22620:X 14 Nov 2026 21:26:56.295 # +try-failover master board 127.0.0.1 64279
+[ 11.737s]   S3 22620:X 14 Nov 2026 21:26:56.303 # +vote-for-leader 3e054ffb5a3b51aa13843d3b9951632416ba831f 1
+[ 11.737s]   S3 22620:X 14 Nov 2026 21:26:56.404 # +elected-leader master board 127.0.0.1 64279
+[ 11.737s]   S3 22620:X 14 Nov 2026 21:26:56.467 # +selected-slave slave 127.0.0.1:64280 127.0.0.1 64280 @ board 127.0.0.1 64279
+[ 11.737s]   S3 22620:X 14 Nov 2026 21:26:57.350 # +promoted-slave slave 127.0.0.1:64280 127.0.0.1 64280 @ board 127.0.0.1 64279
+[ 11.737s]   S3 22620:X 14 Nov 2026 21:26:57.433 # +failover-end master board 127.0.0.1 64279
+[ 11.737s]   S3 22620:X 14 Nov 2026 21:26:57.434 # +switch-master board 127.0.0.1 64279 127.0.0.1 64280
+[ 11.737s]   检查 通过：没有出现 +fix-slave-config（复制路径全程经代理）
+
+结果：全部检查通过（21/21）；临时目录与本脚本启动的进程已清理

@@ -1,0 +1,21 @@
+Redis server v=8.10.1 sha=00000000:1 malloc=libc bits=64 build=81870544b30d700a
+
+[rdb]
+SET exhibit:vote:01 -> OK
+SET exhibit:vote:02 -> OK
+SAVE -> OK
+SET exhibit:vote:03 -> OK
+崩溃前键数：3
+恢复后的键：
+exhibit:vote:01
+exhibit:vote:02
+
+[aof]
+SET exhibit:vote:01 -> OK
+SET exhibit:vote:02 -> OK
+SET exhibit:vote:03 -> OK
+崩溃前键数：3
+恢复后的键：
+exhibit:vote:01
+exhibit:vote:02
+exhibit:vote:03

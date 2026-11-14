@@ -1,0 +1,103 @@
+== 环境
+redis_version:8.10.1
+redis_mode:standalone
+os:Darwin 25.3.0 arm64
+arch_bits:64
+mem_allocator:libc
+maxmemory:0
+maxmemory-policy:noeviction
+maxmemory-samples:5
+hz:10
+save:
+appendonly:no
+hw.memsize(本机物理内存):34359738368
+listening_tcp_port:0
+== 实验一 · A 访问时发现（先关掉后台主动过期，只留访问路径）
+A.TTL(settings:theme):-1
+A.PTTL(preview:frame:1) 刚写入:1492
+A.等 2 s 后 DBSIZE:2   expired_keys:0
+A.GET preview:frame:1:''
+A.GET 之后 DBSIZE:1   expired_keys:1
+A.TTL(preview:frame:1):-2   TTL(settings:theme):-1
+== 实验一 · B 后台主动过期（不访问这些键）
+B.写入后 DBSIZE:101   expired_keys:0
+B.等 3 s，期间没有任何命令碰这些键 · DBSIZE:1   expired_keys:100
+B.settings:theme:'dark'   TTL:-1
+== 实验二 · 第 1 轮
+C1.allkeys.policy:allkeys-random  used_memory_装载后:1477728  maxmemory(实测+64KB):1543264
+C1.allkeys.写入前 TTL(preview:old:001):3600
+C1.allkeys.新写入 OK:120  失败:0  首个失败:无  错误:无
+C1.allkeys.expired_keys:0  evicted_keys:72
+C1.allkeys.剩余 settings:*(共20):14  preview:old:*(共200):157  preview:new:*:97
+C1.allkeys.被逐出的 settings:panel 编号: 05 08 11 12 14 16
+C1.allkeys.写完时 used_memory:1543136  maxmemory:1543264（清点前已改回 0）
+C1.allkeys.GET settings:panel:01 读到长度:1024
+C1.volatile.policy:volatile-random  used_memory_装载后:1477584  maxmemory(实测+64KB):1543120
+C1.volatile.写入前 TTL(preview:old:001):3600
+C1.volatile.新写入 OK:120  失败:0  首个失败:无  错误:无
+C1.volatile.expired_keys:0  evicted_keys:72
+C1.volatile.剩余 settings:*(共20):20  preview:old:*(共200):156  preview:new:*:92
+C1.volatile.被逐出的 settings:panel 编号: 无
+C1.volatile.写完时 used_memory:1543104  maxmemory:1543120（清点前已改回 0）
+C1.volatile.GET settings:panel:01 读到长度:1024
+C1.noevict.policy:noeviction  used_memory_装载后:1477856  maxmemory(实测+64KB):1543392
+C1.noevict.写入前 TTL(preview:old:001):3600
+C1.noevict.新写入 OK:48  失败:72  首个失败:preview:new:047  错误:OOM command not allowed when used memory > 'maxmemory'.
+C1.noevict.expired_keys:0  evicted_keys:0
+C1.noevict.剩余 settings:*(共20):20  preview:old:*(共200):200  preview:new:*:48
+C1.noevict.被逐出的 settings:panel 编号: 无
+C1.noevict.写完时 used_memory:1542656  maxmemory:1543392（清点前已改回 0）
+C1.noevict.GET settings:panel:01 读到长度:1024
+== 实验二 · 第 2 轮
+C2.allkeys.policy:allkeys-random  used_memory_装载后:1477808  maxmemory(实测+64KB):1543344
+C2.allkeys.写入前 TTL(preview:old:001):3600
+C2.allkeys.新写入 OK:120  失败:0  首个失败:无  错误:无
+C2.allkeys.expired_keys:0  evicted_keys:72
+C2.allkeys.剩余 settings:*(共20):15  preview:old:*(共200):156  preview:new:*:97
+C2.allkeys.被逐出的 settings:panel 编号: 01 05 08 13 16
+C2.allkeys.写完时 used_memory:1543136  maxmemory:1543344（清点前已改回 0）
+C2.allkeys.GET settings:panel:01 读到长度:0
+C2.volatile.policy:volatile-random  used_memory_装载后:1477504  maxmemory(实测+64KB):1543040
+C2.volatile.写入前 TTL(preview:old:001):3600
+C2.volatile.新写入 OK:120  失败:0  首个失败:无  错误:无
+C2.volatile.expired_keys:0  evicted_keys:72
+C2.volatile.剩余 settings:*(共20):20  preview:old:*(共200):150  preview:new:*:98
+C2.volatile.被逐出的 settings:panel 编号: 无
+C2.volatile.写完时 used_memory:1542976  maxmemory:1543040（清点前已改回 0）
+C2.volatile.GET settings:panel:01 读到长度:1024
+C2.noevict.policy:noeviction  used_memory_装载后:1477920  maxmemory(实测+64KB):1543456
+C2.noevict.写入前 TTL(preview:old:001):3600
+C2.noevict.新写入 OK:48  失败:72  首个失败:preview:new:047  错误:OOM command not allowed when used memory > 'maxmemory'.
+C2.noevict.expired_keys:0  evicted_keys:0
+C2.noevict.剩余 settings:*(共20):20  preview:old:*(共200):200  preview:new:*:48
+C2.noevict.被逐出的 settings:panel 编号: 无
+C2.noevict.写完时 used_memory:1542720  maxmemory:1543456（清点前已改回 0）
+C2.noevict.GET settings:panel:01 读到长度:1024
+== 实验二 · 第 3 轮
+C3.allkeys.policy:allkeys-random  used_memory_装载后:1477696  maxmemory(实测+64KB):1543232
+C3.allkeys.写入前 TTL(preview:old:001):3600
+C3.allkeys.新写入 OK:120  失败:0  首个失败:无  错误:无
+C3.allkeys.expired_keys:0  evicted_keys:73
+C3.allkeys.剩余 settings:*(共20):15  preview:old:*(共200):154  preview:new:*:98
+C3.allkeys.被逐出的 settings:panel 编号: 01 04 06 12 20
+C3.allkeys.写完时 used_memory:1543360  maxmemory:1543232（清点前已改回 0）
+C3.allkeys.GET settings:panel:01 读到长度:0
+C3.volatile.policy:volatile-random  used_memory_装载后:1477616  maxmemory(实测+64KB):1543152
+C3.volatile.写入前 TTL(preview:old:001):3600
+C3.volatile.新写入 OK:120  失败:0  首个失败:无  错误:无
+C3.volatile.expired_keys:0  evicted_keys:72
+C3.volatile.剩余 settings:*(共20):20  preview:old:*(共200):154  preview:new:*:94
+C3.volatile.被逐出的 settings:panel 编号: 无
+C3.volatile.写完时 used_memory:1543104  maxmemory:1543152（清点前已改回 0）
+C3.volatile.GET settings:panel:01 读到长度:1024
+C3.noevict.policy:noeviction  used_memory_装载后:1477536  maxmemory(实测+64KB):1543072
+C3.noevict.写入前 TTL(preview:old:001):3600
+C3.noevict.新写入 OK:48  失败:72  首个失败:preview:new:047  错误:OOM command not allowed when used memory > 'maxmemory'.
+C3.noevict.expired_keys:0  evicted_keys:0
+C3.noevict.剩余 settings:*(共20):20  preview:old:*(共200):200  preview:new:*:48
+C3.noevict.被逐出的 settings:panel 编号: 无
+C3.noevict.写完时 used_memory:1542512  maxmemory:1543072（清点前已改回 0）
+C3.noevict.GET settings:panel:01 读到长度:1024
+== 实验二 · D volatile-random 下没有带 TTL 的键
+D.写无 TTL 设置键 OK:48  首个错误:OOM command not allowed when used memory > 'maxmemory'.  evicted_keys:0
+D.GET settings:panel:01 长度:1024（读照常）

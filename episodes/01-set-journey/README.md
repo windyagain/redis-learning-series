@@ -1,5 +1,7 @@
 # 第 01 集 · 一条 SET 在 Redis 里经过了什么？
 
+[观看配套成片](redis-explainer-mochi-outro-gray-watermark.mp4)
+
 视频成片已完成，投稿后补链接。
 
 跟着 `SET user:42 "Alice"` 从客户端走到 Redis。看完应能解释三件事：命令怎样更新内存、收到 OK 时可以确认什么，以及持久化、复制、哨兵和集群分别解决的问题。

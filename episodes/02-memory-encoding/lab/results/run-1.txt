@@ -1,0 +1,117 @@
+== 环境
+redis_version:8.10.1
+redis_mode:standalone
+os:Darwin 25.3.0 arm64
+arch_bits:64
+mem_allocator:libc
+hash-max-listpack-entries:512
+hash-max-listpack-value:64
+latency-tracking:yes
+save:
+appendonly:no
+value:"passed" (6 字节)
+== 第 1 轮
+A.dbsize:500
+A.encoding(badge:u0001):embstr
+A.memory_usage(badge:u0001):48
+A.memory_usage_min_max:48/48
+A.memory_usage_sum_500:24000
+A.used_memory_before:1177808
+A.used_memory_after:1208944
+A.used_memory_delta:31136
+A.overhead.hashtable.main:20424
+B.memory_usage(badges:g1):1535
+B.memory_usage(badges:g2):1535
+B.memory_usage(badges:g3):1535
+B.memory_usage(badges:g4):1535
+B.memory_usage(badges:g5):1535
+B.dbsize:5
+B.hlen(badges:g1):100
+B.encoding(badges:g1):listpack
+B.memory_usage_sum_5:7675
+B.used_memory_before:1177808
+B.used_memory_after:1185712
+B.used_memory_delta:7904
+B.overhead.hashtable.main:552
+B.memory_usage_default_samples(badges:g1):1535
+C.edge:v64.strlen(u0100):64
+C.edge:v64.encoding:listpack
+C.edge:v64.memory_usage:1593
+C.edge:v65.strlen(u0100):65
+C.edge:v65.encoding:hashtable
+C.edge:v65.memory_usage:4466
+C.edge:v65.after_shrink.encoding:hashtable
+D.ttl(badges:g1 整个 Hash):3600
+D.hexpire(badges:g2 u0101):1
+D.httl(badges:g2 u0101):3600
+D.encoding(badges:g2 带字段 TTL):listpackex
+== 第 2 轮
+A.dbsize:500
+A.encoding(badge:u0001):embstr
+A.memory_usage(badge:u0001):48
+A.memory_usage_min_max:48/48
+A.memory_usage_sum_500:24000
+A.used_memory_before:1177808
+A.used_memory_after:1208704
+A.used_memory_delta:30896
+A.overhead.hashtable.main:20424
+B.memory_usage(badges:g1):1535
+B.memory_usage(badges:g2):1535
+B.memory_usage(badges:g3):1535
+B.memory_usage(badges:g4):1535
+B.memory_usage(badges:g5):1535
+B.dbsize:5
+B.hlen(badges:g1):100
+B.encoding(badges:g1):listpack
+B.memory_usage_sum_5:7675
+B.used_memory_before:1177808
+B.used_memory_after:1185696
+B.used_memory_delta:7888
+B.overhead.hashtable.main:552
+B.memory_usage_default_samples(badges:g1):1535
+C.edge:v64.strlen(u0100):64
+C.edge:v64.encoding:listpack
+C.edge:v64.memory_usage:1593
+C.edge:v65.strlen(u0100):65
+C.edge:v65.encoding:hashtable
+C.edge:v65.memory_usage:4466
+C.edge:v65.after_shrink.encoding:hashtable
+D.ttl(badges:g1 整个 Hash):3600
+D.hexpire(badges:g2 u0101):1
+D.httl(badges:g2 u0101):3600
+D.encoding(badges:g2 带字段 TTL):listpackex
+== 第 3 轮
+A.dbsize:500
+A.encoding(badge:u0001):embstr
+A.memory_usage(badge:u0001):48
+A.memory_usage_min_max:48/48
+A.memory_usage_sum_500:24000
+A.used_memory_before:1177808
+A.used_memory_after:1208864
+A.used_memory_delta:31056
+A.overhead.hashtable.main:20424
+B.memory_usage(badges:g1):1535
+B.memory_usage(badges:g2):1535
+B.memory_usage(badges:g3):1535
+B.memory_usage(badges:g4):1535
+B.memory_usage(badges:g5):1535
+B.dbsize:5
+B.hlen(badges:g1):100
+B.encoding(badges:g1):listpack
+B.memory_usage_sum_5:7675
+B.used_memory_before:1177808
+B.used_memory_after:1185696
+B.used_memory_delta:7888
+B.overhead.hashtable.main:552
+B.memory_usage_default_samples(badges:g1):1535
+C.edge:v64.strlen(u0100):64
+C.edge:v64.encoding:listpack
+C.edge:v64.memory_usage:1593
+C.edge:v65.strlen(u0100):65
+C.edge:v65.encoding:hashtable
+C.edge:v65.memory_usage:4466
+C.edge:v65.after_shrink.encoding:hashtable
+D.ttl(badges:g1 整个 Hash):3600
+D.hexpire(badges:g2 u0101):1
+D.httl(badges:g2 u0101):3600
+D.encoding(badges:g2 带字段 TTL):listpackex
