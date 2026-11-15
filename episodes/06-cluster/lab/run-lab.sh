@@ -140,6 +140,10 @@ SRC_ID="$(id_of "$SRC_PORT")"
   echo "add-node 127.0.0.1:18004"
   echo "node-id 18004 $ID4"
   printf 'CLUSTER KEYSLOT still %s owner port %s\n' "$SLOT" "$(owner_port_of_slot "$SLOT")"
+  printf 'DBSIZE on empty 18004 -> '
+  r 18004 DBSIZE
+  printf 'DBSIZE on source %s -> ' "$SRC_PORT"
+  r "$SRC_PORT" DBSIZE
   echo
   echo "[read before migrate]"
   printf 'GET %s on source %s -> ' "$STATE_KEY" "$SRC_PORT"
@@ -156,17 +160,29 @@ SRC_ID="$(id_of "$SRC_PORT")"
   r "$SRC_PORT" CLUSTER SETSLOT "$SLOT" MIGRATING "$ID4"
   printf 'SETSLOT %s IMPORTING %s on 18004 -> ' "$SLOT" "$SRC_ID"
   r 18004 CLUSTER SETSLOT "$SLOT" IMPORTING "$SRC_ID"
+  printf 'after SETSLOT flags: DBSIZE %s -> ' "$SRC_PORT"
+  r "$SRC_PORT" DBSIZE
+  printf 'after SETSLOT flags: DBSIZE 18004 -> '
+  r 18004 DBSIZE
   printf 'MIGRATE 127.0.0.1 18004 %s 0 5000 -> ' "$STATE_KEY"
   r "$SRC_PORT" MIGRATE 127.0.0.1 18004 "$STATE_KEY" 0 5000
+  printf 'after state MIGRATE: DBSIZE %s -> ' "$SRC_PORT"
+  r "$SRC_PORT" DBSIZE
+  printf 'after state MIGRATE: DBSIZE 18004 -> '
+  r 18004 DBSIZE
   printf 'MIGRATE 127.0.0.1 18004 %s 0 5000 -> ' "$OWNER_KEY"
   r "$SRC_PORT" MIGRATE 127.0.0.1 18004 "$OWNER_KEY" 0 5000
+  printf 'after owner MIGRATE: DBSIZE %s -> ' "$SRC_PORT"
+  r "$SRC_PORT" DBSIZE
+  printf 'after owner MIGRATE: DBSIZE 18004 -> '
+  r 18004 DBSIZE
   echo
   echo "[ASK window: key gone from source, slot not committed]"
   printf 'GET %s on source %s -> ' "$STATE_KEY" "$SRC_PORT"
   r "$SRC_PORT" GET "$STATE_KEY" || true
   printf 'GET %s on dest 18004 (no ASKING) -> ' "$STATE_KEY"
   r 18004 GET "$STATE_KEY" || true
-  printf 'ASKING then GET %s on dest 18004 -> ' "$STATE_KEY"
+  printf 'same connection ASKING then GET %s on dest 18004 -> ' "$STATE_KEY"
   printf 'ASKING\nGET %s\n' "$STATE_KEY" | redis-cli -p 18004 | paste -sd' ' -
   echo
   echo "[commit slot ownership]"
