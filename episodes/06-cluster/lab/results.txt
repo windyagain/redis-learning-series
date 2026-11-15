@@ -1,0 +1,65 @@
+Redis Redis server v=8.10.1 sha=00000000:1 malloc=libc bits=64 build=81870544b30d700a
+lab tmp /tmp/redis06.VnuNo1
+
+[topology]
+masters 127.0.0.1:18001 18002 18003 (empty 18004 later)
+node-id 18001 337bf88968753108831b821113c0df86af7cdbc1
+node-id 18002 c89fa933a9e787e0c84c048b8d0e4a00cdebab3b
+node-id 18003 bd68294ce150d3dffed89be01604a86e2b898f92
+
+[write case keys]
+SET render:{job42}:state queued -> OK
+SET render:{job42}:owner alice -> OK
+
+[slots]
+CLUSTER KEYSLOT render:{job42}:state -> 14341
+CLUSTER KEYSLOT render:{job42}:owner -> 14341
+CLUSTER KEYSLOT render:job99:state -> 6024
+slot 14341 owner port 18003
+
+[nodes slot map before add]
+127.0.0.1:18001 myself,master 0-5460
+127.0.0.1:18003 master 10923-16383
+127.0.0.1:18002 master 5461-10922
+
+[add empty master]
+add-node 127.0.0.1:18004
+node-id 18004 9a359bde54becd2b610780cf8dce5e3ea6b11e79
+CLUSTER KEYSLOT still 14341 owner port 18003
+
+[read before migrate]
+GET render:{job42}:state on source 18003 -> queued
+GET render:{job42}:state on empty 18004 -> MOVED 14341 127.0.0.1:18003
+
+
+[migrate slot 14341 18003 -> 18004]
+SETSLOT 14341 MIGRATING 9a359bde54becd2b610780cf8dce5e3ea6b11e79 on 18003 -> OK
+SETSLOT 14341 IMPORTING bd68294ce150d3dffed89be01604a86e2b898f92 on 18004 -> OK
+MIGRATE 127.0.0.1 18004 render:{job42}:state 0 5000 -> OK
+MIGRATE 127.0.0.1 18004 render:{job42}:owner 0 5000 -> OK
+
+[ASK window: key gone from source, slot not committed]
+GET render:{job42}:state on source 18003 -> ASK 14341 127.0.0.1:18004
+
+GET render:{job42}:state on dest 18004 (no ASKING) -> MOVED 14341 127.0.0.1:18003
+
+ASKING then GET render:{job42}:state on dest 18004 -> OK queued
+
+[commit slot ownership]
+SETSLOT 14341 NODE 9a359bde54becd2b610780cf8dce5e3ea6b11e79 on 18004 -> OK
+SETSLOT 14341 NODE 9a359bde54becd2b610780cf8dce5e3ea6b11e79 on 18003 -> OK
+all nodes updated
+
+[MOVED after commit]
+GET render:{job42}:state on old owner 18003 -> MOVED 14341 127.0.0.1:18004
+
+GET render:{job42}:state via redis-cli -c 18001 -> queued
+GET render:{job42}:state on new owner 18004 -> queued
+GET render:{job42}:owner on new owner 18004 -> alice
+slot 14341 owner port now 18004
+
+[hash tag / multi-key]
+MGET same-slot render:{job42}:state render:{job42}:owner on 18004 -> queued alice
+
+SET render:job99:state queued via -c -> OK
+MGET cross-slot render:{job42}:state render:job99:state on 18004 -> CROSSSLOT Keys in request don't hash to the same slot

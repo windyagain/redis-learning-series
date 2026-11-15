@@ -194,6 +194,21 @@ AOF 的 `appendfsync always` 更频繁地要求同步，通常增加写延迟。
 
 可以用 `CLUSTER KEYSLOT` 在启用 Cluster 的测试节点对比 `cart:{42}:items` 和 `cart:{42}:meta`。两者共享哈希标签 `42`，因此返回同一个槽。这个练习只验证落槽规则。参见 [Sentinel](https://redis.io/docs/latest/operate/oss_and_stack/management/sentinel/) 和 [Cluster 规范](https://redis.io/docs/latest/operate/oss_and_stack/reference/cluster-spec/)。
 
+## 视频里的简化说法
+
+第 01 集是系列地图，为了在几分钟里走完全程，有几处说法做了简化。复习时按下表对照，细节在对应单集里有实验。
+
+| 视频里的说法 | 更准确的理解 | 详见 |
+| --- | --- | --- |
+| 存储层就是一张大哈希表，冲突的键串成链表 | 概念上是键到值的索引。新版源码里一个库的键空间可能拆成多个内部字典（例如集群模式按槽分），值还有各自的内部编码 | [第 02 集](../02-memory-encoding/README.md) |
+| 数据少时用紧凑编码，超过阈值就升级 | 阈值按类型、按配置项分别判断，默认值随版本变化，以本机 `CONFIG GET` 为准。Hash 越过阈值后实测不会自动变回紧凑编码 | [第 02 集](../02-memory-encoding/README.md) |
+| 内存到了上限，默认拒绝新的写入 | 默认策略是 `noeviction`。换成 `allkeys-*` 时无 TTL 的键也会被逐出；`volatile-*` 下没有带 TTL 的候选时也会拒绝写入 | [第 03 集](../03-ttl-eviction/README.md) |
+| AOF 默认每秒刷一次盘，最多丢大约一秒 | AOF 默认关闭；开启后 `appendfsync` 默认 `everysec`。「约一秒」依赖故障类型，进程被杀和整机断电要分开看 | [第 04 集](../04-persistence/README.md) |
+| 复制是异步的，最后几条可能丢失 | 主节点先回 OK 再发给副本，`WAIT` 能告诉你几个副本确认，但不承诺零丢失 | [第 05 集](../05-replication/README.md) |
+| 主节点挂了，从节点接管它的槽；客户端收到 MOVED 改连 | 加节点时槽不会自动过去，要迁移；迁移中还有 `ASK` 临时转向 | [第 06 集](../06-cluster/README.md) |
+| 命令串行执行，一条慢命令会卡住所有人 | 命令执行串行，网络 I/O 可以由 I/O 线程分担。客户端耗时包含排队，SLOWLOG 只记执行时间 | [第 07 集](../07-latency/README.md) |
+| 单条命令天然原子 | 单条命令原子，但「先读后写」两条命令之间有间隙 | [第 10 集](../10-atomic/README.md) |
+
 ## 自测
 
 1. 为什么客户端耗时很长时，SLOWLOG 可能没有对应记录？
