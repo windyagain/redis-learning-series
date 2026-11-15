@@ -1,0 +1,22 @@
+Redis redis_version:8.10.1
+port 20001
+key room:7:booking  # 排练室 7 的预约：free=空闲 booked=已预约
+sqlite booking.db
+
+[stale fill]
+R GET room:7:booking -> (nil)
+R SQLite SELECT -> status=free ver=1
+W SQLite UPDATE booked -> status=booked ver=2
+W DEL room:7:booking -> 0
+R SET room:7:booking free -> OK
+AFTER db=booked ver=2 cache=free
+
+[versioned fill]
+R2 GET room:7:booking -> (nil)
+R2 SQLite SELECT -> status=free ver=1
+W2 SQLite UPDATE booked -> status=booked ver=2
+W2 DEL room:7:booking -> 0; SET room:7:booking:ver 2; SET room:7:booking booked -> OK
+R2 EVAL fill status=free ver=1 -> rejected
+AFTER2 db=booked ver=2 cache=booked ver_key=2
+
+[ttl] TTL example CONFIG: SET room:7:booking EX 30 would expire stale fill in 30s

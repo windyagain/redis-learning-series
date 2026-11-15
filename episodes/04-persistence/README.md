@@ -1,6 +1,6 @@
 # 第 04 集 · 持久化
 
-[观看配套成片](redis-04-persistence-v2.mp4) · [实验与复现步骤](lab/README.md)
+[实验与复现步骤](lab/README.md)
 
 三个展品各用一个键记录一张票。两轮都收到三个 SET 的 OK，强制结束进程前 DBSIZE 都是 3。用同一时间轴对照写入、快照和重启。
 

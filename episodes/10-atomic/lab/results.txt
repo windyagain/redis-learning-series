@@ -1,0 +1,39 @@
+Redis redis_version:8.10.1
+port 20003
+key talk:18:seats=2  # 展馆小讲堂 18 号，剩余名额
+
+[lost update GET then SET]
+B GET -> 2
+A GET -> 2
+B SET 1 -> OK
+A SET 1 -> OK
+final GET -> 1
+
+[DECR twice]
+DECR -> 1
+DECR -> 0
+final GET -> 0
+
+[WATCH MULTI EXEC]
+A WATCH -> OK
+B WATCH -> OK
+B GET after WATCH -> 2
+A GET after WATCH -> 2
+A MULTI -> OK
+A SET queued -> QUEUED
+A EXEC -> ['OK']
+B MULTI -> OK
+B SET queued -> QUEUED
+B EXEC -> None
+B WATCH retry -> OK
+B GET retry -> 1
+B MULTI retry -> OK
+B SET queued retry 0 -> QUEUED
+B EXEC retry -> ['OK']
+final GET -> 0
+
+[Lua remaining-only]
+EVAL1 -> 1 ok
+EVAL2 -> 0 ok
+EVAL3 extra -> 0 full
+final GET -> 0

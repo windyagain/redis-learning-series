@@ -1,0 +1,19 @@
+Redis redis_version:8.10.1
+port 20004
+key lock:poster:42  # 海报 42 的租约
+tokens A=tok-A-41bb1b2e B=tok-B-e90f0928
+seqs issued by controller A=1 B=2
+PX 200 ms
+
+A SET lock:poster:42 tok-A-41bb1b2e NX PX 200 -> OK
+controller issued seq A=1
+after wait EXISTS=0 PTTL=-2
+B SET lock:poster:42 tok-B-e90f0928 NX PX 2000 -> OK
+controller issued seq B=2
+B SQLite INSERT seq=2 body=poster-B -> ok
+[naked DEL] A DEL lock:poster:42 -> 1; GET -> (nil)
+[compare DEL] A EVAL token_a -> 0; GET still tok-B-e90f0928
+[compare DEL] B-owner EVAL token_b -> 1
+[unconditional] after A seq=1 replace -> seq=1 body=poster-A
+[monotonic] A seq=1 <= current 2 -> rejected
+[monotonic] remains seq=2 body=poster-B

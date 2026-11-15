@@ -1,0 +1,20 @@
+Redis redis_version:8.10.1
+port 20002
+key station:7:departures=7:18,7:32,7:55  # 7 号站未来几班车
+readers 8  db_delay_ms 80
+
+[expire]
+SET station:7:departures EX 1, TTL=1
+after sleep EXISTS -> 0
+
+[round1 each miss loads]
+results ['7:18,7:32,7:55', '7:18,7:32,7:55', '7:18,7:32,7:55', '7:18,7:32,7:55', '7:18,7:32,7:55', '7:18,7:32,7:55', '7:18,7:32,7:55', '7:18,7:32,7:55']
+unique {'7:18,7:32,7:55'}
+db_hits 8
+
+[round2 in-process merge]
+results ['7:18,7:32,7:55', '7:18,7:32,7:55', '7:18,7:32,7:55', '7:18,7:32,7:55', '7:18,7:32,7:55', '7:18,7:32,7:55', '7:18,7:32,7:55', '7:18,7:32,7:55']
+unique {'7:18,7:32,7:55'}
+db_hits 1
+
+[note] merge is in-process only; other app instances may still each load once.

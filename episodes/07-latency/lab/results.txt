@@ -1,0 +1,61 @@
+Redis redis_version:8.10.1
+port 19001
+key room:7:status=ready  # 练习房间 7 的状态：可用
+
+[config]
+io-threads 4
+lua-time-limit 5000
+slowlog-log-slower-than 1000
+io-threads-do-reads yes
+connected_clients:4
+
+[workload]
+EVAL loop n=49696298  calibrated_ms=158.5  overlapped_client_span_ms=157.3
+lua-time-limit 5000 ms; this EVAL stays below the busy-script kill threshold
+EVAL return 149088892
+
+[baseline B GET, A idle, persistent connection]
+samples 40  min_ms=0.093  p50_ms=0.104  p95_ms=0.147  max_ms=0.203
+
+[B GET during A EVAL]
+samples 3  queued(>=20ms) 1  after_eval(<20ms) 2
+all min_ms=0.124  p50_ms=0.150  max_ms=145.725
+queued min_ms=145.725  p50_ms=145.725  max_ms=145.725
+after_eval min_ms=0.124  p50_ms=0.124  max_ms=0.150
+
+[SLOWLOG GET 6]
+2
+1794666633
+156674
+EVAL
+local n=0; for i=1,tonumber(ARGV[1]) do n=n+i%7 end; return n
+0
+49696298
+127.0.0.1:50532
+
+4
+1
+1794666633
+158258
+EVAL
+local n=0; for i=1,tonumber(ARGV[1]) do n=n+i%7 end; return n
+0
+49696298
+127.0.0.1:50528
+
+4
+0
+1794666632
+7079
+EVAL
+local n=0; for i=1,tonumber(ARGV[1]) do n=n+i%7 end; return n
+0
+2000000
+127.0.0.1:50528
+
+4
+
+[note]
+SLOWLOG duration is command execution time inside Redis, in microseconds.
+B GET client wait includes queueing behind EVAL; GET itself is not the slow command.
+io-threads=4 is enabled: network I/O can use extra threads; this EVAL/GET still run on the command thread.
