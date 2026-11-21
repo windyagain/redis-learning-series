@@ -14,7 +14,7 @@
 | 08 | 旁路缓存：数据库更新成功，旧值怎么又回到缓存？ | [B 站主页](https://space.bilibili.com/397339089) | [学习笔记](episodes/08-cache-aside/README.md) | [实验](episodes/08-cache-aside/lab/README.md) |
 | 09 | 缓存击穿：一个热点键到期，数据库流量为什么会暴涨？ | [B 站主页](https://space.bilibili.com/397339089) | [学习笔记](episodes/09-cache-breakdown/README.md) | [实验](episodes/09-cache-breakdown/lab/README.md) |
 | 10 | 原子操作：两次报名成功，为什么余位只少了一个？ | [B 站主页](https://space.bilibili.com/397339089) | [学习笔记](episodes/10-atomic/README.md) | [实验](episodes/10-atomic/lab/README.md) |
-| 11 | 分布式锁：锁到期了，旧任务为什么还能覆盖新结果？ | [B 站主页](https://space.bilibili.com/397339089) | [学习笔记](episodes/11-distlock/README.md) | [实验](episodes/11-distlock/lab/README.md) |
+| 11 | 分布式锁：主从切换为什么会丢锁，红锁解决什么？ | [B 站主页](https://space.bilibili.com/397339089) | [学习笔记](episodes/11-distlock/README.md) | [旧版实验](episodes/11-distlock/lab/README.md) |
 
 [作者的 B 站主页](https://space.bilibili.com/397339089)
 
